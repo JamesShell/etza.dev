@@ -29,6 +29,9 @@ export async function sendLead(lead: Lead): Promise<boolean> {
             // The estimate waits on this before moving on to the calendar, so a
             // slow CRM mustn't hold the visitor up.
             signal: AbortSignal.timeout(4000),
+            // A redirect means the URL is wrong, e.g. the web app's login page
+            // instead of the API. Followed, it ends on a 200 and looks sent.
+            redirect: 'manual',
         });
         if (!response.ok) {
             console.error('crm lead rejected', response.status, await response.text().catch(() => ''));
