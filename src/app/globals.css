@@ -128,6 +128,14 @@ html {
   color-scheme: light;
 }
 
+/* A sideways trackpad swipe that runs past the end of whatever it's moving —
+   the home row, which never scrolls the page, or the reviews row at either
+   end — would otherwise reach the browser and be read as Back/Forward. */
+html,
+body {
+  overscroll-behavior-x: none;
+}
+
 /* Smooth scrolling (src/components/layout/SmoothScroll.tsx). Written out here
    rather than importing lenis.css, which turns off pointer events on every
    iframe while smoothing is on at all — that would leave the booking embed

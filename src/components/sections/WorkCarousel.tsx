@@ -489,7 +489,12 @@ export function WorkCarousel({
         const onWheel = (e: WheelEvent) => {
             if (menuOpen()) return;
             const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
-            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+            // A sideways swipe is the row's, not the browser's: left alone,
+            // Safari (and Firefox where CSS overscroll isn't honoured) take it
+            // as a Back/Forward gesture. Pinch-zoom (ctrl+wheel) stays theirs.
+            if (sideways && !e.ctrlKey) e.preventDefault();
+            const delta = sideways ? e.deltaX : e.deltaY;
             target.set(target.get() + delta * unit);
         };
 
@@ -509,7 +514,7 @@ export function WorkCarousel({
             target.set(target.get() + by[e.key]);
         };
 
-        window.addEventListener('wheel', onWheel, { passive: true });
+        window.addEventListener('wheel', onWheel, { passive: false });
         window.addEventListener('keydown', onKey);
         return () => {
             window.removeEventListener('wheel', onWheel);
