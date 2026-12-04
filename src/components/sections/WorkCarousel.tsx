@@ -489,11 +489,18 @@ export function WorkCarousel({
         const onWheel = (e: WheelEvent) => {
             if (menuOpen()) return;
             const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+            // Every wheel event here is the row's, not the browser's: left
+            // alone, a sideways swipe reads as Back/Forward in Safari (and in
+            // Firefox where CSS overscroll isn't honoured). It has to be every
+            // event, not just the sideways ones — a browser settles a gesture
+            // on its first event, and a fast flick often opens with one that
+            // is empty or diagonal; Chrome won't even let the rest of a
+            // gesture be cancelled once its first event wasn't. The page
+            // never scrolls here, so nothing is lost. Pinch-zoom
+            // (ctrl+wheel) stays theirs.
+            if (e.ctrlKey) return;
+            if (e.cancelable) e.preventDefault();
             const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-            // A sideways swipe is the row's, not the browser's: left alone,
-            // Safari (and Firefox where CSS overscroll isn't honoured) take it
-            // as a Back/Forward gesture. Pinch-zoom (ctrl+wheel) stays theirs.
-            if (sideways && !e.ctrlKey) e.preventDefault();
             const delta = sideways ? e.deltaX : e.deltaY;
             target.set(target.get() + delta * unit);
         };
@@ -659,7 +666,7 @@ export function WorkCarousel({
                         onPointerCancel={onPointerUp}
                         onClickCapture={onClickCapture}
                         data-lenis-prevent-horizontal
-                        className="hide-scrollbar snap-x snap-mandatory overflow-x-auto scroll-px-5 md:scroll-px-8 lg:snap-none lg:touch-pan-y lg:overflow-hidden lg:select-none"
+                        className="hide-scrollbar snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-px-5 md:scroll-px-8 lg:snap-none lg:touch-pan-y lg:overflow-hidden lg:select-none"
                     >
                         <motion.ul
                             ref={track}
